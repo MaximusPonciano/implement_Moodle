@@ -103,9 +103,7 @@ DOCKERFILE_EOF
 cat <<'COMPOSE_EOF' > /opt/moodle/docker-compose.yml
 services:
   moodle:
-    build:
-      context: .
-      dockerfile: Dockerfile
+    image: moodle-app:latest
     restart: unless-stopped
     ports:
       - "80:80"
@@ -130,8 +128,9 @@ MOODLE_DATABASE_PASSWORD=${db_password}
 ENV_EOF
 chmod 600 /opt/moodle/.env
 
-echo "[5/6] Subindo Moodle em Docker Compose na porta 80..."
-docker compose up -d --build
+echo "[5/6] Construindo imagem Moodle e subindo Docker Compose na porta 80..."
+DOCKER_BUILDKIT=0 docker build -t moodle-app:latest /opt/moodle
+docker compose up -d
 
 echo "[6/6] Bootstrap concluido com sucesso!"
 docker compose ps
