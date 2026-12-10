@@ -28,5 +28,6 @@ Procedimento para validar alterações, evitar exposição de secrets e gerar co
    - Formato: `<tipo>(<escopo>): <descrição imperativa curta>` (máx. 72 chars no assunto, sem ponto final).
    - Tipos: `feat`, `fix`, `docs`, `ci`, `refactor`, `test`, `security`, `chore`.
    - Escopos: `terraform`, `networking`, `compute`, `database`, `user-data`, `docker`, `ci`, `docs`, `arch`, `scripts`, `agents`.
-5. **Confirmar e commitar:**
-   - Apresente os arquivos que serão incluídos e a mensagem proposta; execute `git add` seletivo (nunca `git add -f` em arquivos sensíveis) e `git commit -m "..."` somente após confirmação quando aplicável.
+5. **Aguardar code review e aprovação explícita antes de commitar (Bloqueante):**
+   - **NUNCA** rode `git commit` sem autorização explícita do usuário após o code review.
+   - Apresente os arquivos alterados, a divisão em **micro-commits atômicos** (nunca commitar tudo de uma vez) e as mensagens propostas; só execute `git add` seletivo (nunca `git add -f` em arquivos sensíveis) e `git commit -m "..."` depois que o usuário aprovar.

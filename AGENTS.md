@@ -32,7 +32,7 @@ Este repositório é a base da **Parte Prática da Prova do 2º Bimestre** (`50%
 
 - **Restrições do Learner Lab:** NUNCA declarar `resource` de `aws_iam_role`, `aws_iam_role_policy`, `aws_iam_instance_profile`, `aws_iam_user`, `aws_route53_*`, `aws_acm_*` ou `aws_cloudfront_*`. Use `LabInstanceProfile` / `LabRole` pré-existente, DNS público da EC2 e HTTP porta `80`.
 - **Rede e Banco:** NUNCA configurar `publicly_accessible = true` no RDS; NUNCA abrir porta `5432` para `0.0.0.0/0` (somente `sg-app`); NUNCA usar menos de 2 AZs em `networking` ou `aws_db_subnet_group`.
-- **Secrets e Git:** NUNCA hardcodear senhas, `AKIA*`/`ASIA*` ou tokens; NUNCA commitar `.env`, `.terraform/`, `*.tfvars`, `terraform.tfstate*`, `*.pem`, `*.key` ou `id_rsa`; NUNCA usar `git add -f` nesses arquivos.
+- **Secrets e Git:** NUNCA hardcodear senhas, `AKIA*`/`ASIA*` ou tokens; NUNCA commitar `.env`, `.terraform/`, `*.tfvars`, `terraform.tfstate*`, `*.pem`, `*.key` ou `id_rsa`; NUNCA usar `git add -f` nesses arquivos; **NUNCA executar `git commit` automaticamente sem code review e autorização explícita do usuário** (e sempre fazer micro-commits atômicos separados por responsabilidade).
 - **Arquivos Protegidos do Template:** NUNCA alterar `tests/`, apagar os 7 guias base de `docs/`, remover os 7 padrões obrigatórios de segurança do `.gitignore` ou quebrar `scripts/health-check.sh` e as 9 extensões PHP de `docker/Dockerfile`.
 - **Operação AWS:** NUNCA iniciar `terraform apply` perto de expirar o token STS (> 3h); SEMPRE executar `terraform destroy` ao fim da sessão.
 

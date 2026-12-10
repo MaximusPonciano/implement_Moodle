@@ -54,9 +54,11 @@ Este projeto adota **Conventional Commits** (commits semânticos, exigidos no En
 
 ---
 
-## 3. Checklist Pré-Commit Obrigatório
+## 3. Regra de Code Review e Checklist Pré-Commit Obrigatório
 
-Antes de executar `git commit`:
+> **REGRA BLOQUEANTE:** **NUNCA** execute `git commit` automaticamente após implementar ou alterar código. Sempre finalize as validações técnicas, apresente os arquivos/resumo das mudanças para o **code review do usuário** e execute os **micro-commits atômicos** somente após autorização explícita.
+
+Antes de executar `git commit` (após aprovação do usuário):
 
 1. **Arquivos rastreados e ignorados:**
    - Execute `git status` e `git diff --cached`.
