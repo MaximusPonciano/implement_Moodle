@@ -46,7 +46,8 @@ web_modules/
 
 # TypeScript cache
 *.tsbuildinfo
-.kiro/
+.kiro/*
+!.kiro/specs/
 
 # Optional npm cache directory
 .npm
@@ -72,6 +73,7 @@ web_modules/
 !.env.example
 
 # Terraform — arquivos sensíveis e de estado
+.terraform/
 *.tfvars
 terraform.tfstate
 terraform.tfstate.backup
@@ -82,6 +84,7 @@ terraform.tfstate.backup
 id_rsa
 
 # Python / pytest artifacts
+.venv/
 __pycache__/
 *.pyc
 .pytest_cache/
