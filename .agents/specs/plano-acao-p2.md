@@ -36,7 +36,7 @@ flowchart LR
 | **5** | Módulo `compute` (`user_data.sh`) + `plan` | Entregável 2 (`10%`) | `dev-terraform-module` | EC2 + `user_data.sh` + **screenshots** (`fmt`, `validate`, `plan`) | [x] |
 | **6** | Deploy Real na AWS + Health Check + Destroy | Validação E2E | `deploy-and-verify` | Moodle no DNS público da EC2 (`exit 0`) + `terraform destroy` | [x] |
 | **7** | Workflow `terraform-plan.yml` (PR + comentário) | Entregável 4 (`15%`) | `dev-cicd-workflows` | PR no fork com plano comentado + **screenshot Actions** | [x] |
-| **8** | Documento `docs/architecture-design.md` | Entregável 3 (`15%` ⚠️) | `dev-architecture-doc` | 7 H2 intactos, zero `<!-- TODO: -->`, diagrama + custos | [ ] |
+| **8** | Documento `docs/architecture-design.md` | Entregável 3 (`15%` ⚠️) | `dev-architecture-doc` | 7 H2 intactos, zero `<!-- TODO: -->`, diagrama + custos | [x] |
 | **9** | Kiro Spec + Kiro Workflow *(Estratégia Híbrida)* | Entregável 5 (`15%`) | *(Kiro pontual)* | `.kiro/specs/<modulo>/` + **screenshot Kiro** + resumo 2–5 linhas | [ ] |
 | **10** | `README.md`, `pytest`, QA e PR em `devops_20262` | Entregável 6 (`10%`) | `qa-review`, `prepare-p2-submission` | **Screenshot `pytest -v`** + PR `[Prova P2]` com **só `entrega.md`** | [ ] |
 
