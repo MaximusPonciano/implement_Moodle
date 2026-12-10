@@ -30,7 +30,7 @@ flowchart LR
 | Fase | Foco Principal | Entregável / Peso | Skill `.agents` | Evidência / Saída Esperada | Status |
 |:-:|---|---:|---|---|:---:|
 | **1** | Setup Git, `.gitignore` e AWS Learner Lab | Pré-requisito | `security-audit` | Branch `feature/terraform-aws`, `.gitignore` ajustado, `aws sts get-caller-identity` OK (`LabInstanceProfile` confirmado) | [x] |
-| **2** | Ambiente Docker Local | Entregável 1 (`15%`) | `dev-docker-moodle` | `http://localhost:8080` + `health-check.sh` OK + **screenshot** | [ ] |
+| **2** | Ambiente Docker Local | Entregável 1 (`15%`) | `dev-docker-moodle` | `http://localhost:8080` + `health-check.sh` OK + **screenshot** | [x] |
 | **3** | Raiz `terraform/` + Módulo `networking` | Entregável 2 (`10%`) | `dev-terraform-module` | VPC, ≥2 públicas + ≥2 privadas, `sg-app`, `sg-db`, `validate` OK | [ ] |
 | **4** | Módulo `database` (RDS PostgreSQL 15) | Entregável 2 (`10%`) | `dev-terraform-module` | RDS privado (`publicly_accessible = false`) + outputs p/ `compute` | [ ] |
 | **5** | Módulo `compute` (`user_data.sh`) + `plan` | Entregável 2 (`10%`) | `dev-terraform-module` | EC2 + `user_data.sh` + **screenshots** (`fmt`, `validate`, `plan`) | [ ] |
