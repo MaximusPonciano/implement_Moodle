@@ -138,10 +138,11 @@ RUN mkdir -p /var/moodledata \
 RUN ln -s /var/moodledata /var/www/moodledata
 
 # -----------------------------------------------------------------------------
-# Habilita os módulos Apache necessários para o Moodle
-# (rewrite é obrigatório para URLs limpas)
+# Habilita os módulos Apache necessários para o Moodle (rewrite) e instala
+# a extensão PHP pgsql exigida pelo driver native/pgsql do Moodle 4.x
 # -----------------------------------------------------------------------------
-RUN a2enmod rewrite
+RUN a2enmod rewrite \
+    && docker-php-ext-install pgsql
 
 # -----------------------------------------------------------------------------
 # Copia o arquivo de configuração do VirtualHost customizado para o Apache

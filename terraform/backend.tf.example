@@ -1,0 +1,11 @@
+# TODO: (Opcional) Para estado remoto em equipe, renomeie para backend.tf e configure um bucket S3 e tabela DynamoDB já existentes.
+#
+# terraform {
+#   backend "s3" {
+#     bucket         = "moodle-challenge-tfstate"
+#     key            = "moodle-challenge/terraform.tfstate"
+#     region         = "us-east-1"
+#     dynamodb_table = "moodle-challenge-locks"
+#     encrypt        = true
+#   }
+# }
