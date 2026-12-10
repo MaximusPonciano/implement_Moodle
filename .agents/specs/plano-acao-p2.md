@@ -34,7 +34,7 @@ flowchart LR
 | **3** | Raiz `terraform/` + Módulo `networking` | Entregável 2 (`10%`) | `dev-terraform-module` | VPC, ≥2 públicas + ≥2 privadas, `sg-app`, `sg-db`, `validate` OK | [x] |
 | **4** | Módulo `database` (RDS PostgreSQL 15) | Entregável 2 (`10%`) | `dev-terraform-module` | RDS privado (`publicly_accessible = false`) + outputs p/ `compute` | [x] |
 | **5** | Módulo `compute` (`user_data.sh`) + `plan` | Entregável 2 (`10%`) | `dev-terraform-module` | EC2 + `user_data.sh` + **screenshots** (`fmt`, `validate`, `plan`) | [x] |
-| **6** | Deploy Real na AWS + Health Check + Destroy | Validação E2E | `deploy-and-verify` | Moodle no DNS público da EC2 (`exit 0`) + `terraform destroy` | [ ] |
+| **6** | Deploy Real na AWS + Health Check + Destroy | Validação E2E | `deploy-and-verify` | Moodle no DNS público da EC2 (`exit 0`) + `terraform destroy` | [x] |
 | **7** | Workflow `terraform-plan.yml` (PR + comentário) | Entregável 4 (`15%`) | `dev-cicd-workflows` | PR no fork com plano comentado + **screenshot Actions** | [ ] |
 | **8** | Documento `docs/architecture-design.md` | Entregável 3 (`15%` ⚠️) | `dev-architecture-doc` | 7 H2 intactos, zero `<!-- TODO: -->`, diagrama + custos | [ ] |
 | **9** | Kiro Spec + Kiro Workflow *(Estratégia Híbrida)* | Entregável 5 (`15%`) | *(Kiro pontual)* | `.kiro/specs/<modulo>/` + **screenshot Kiro** + resumo 2–5 linhas | [ ] |
