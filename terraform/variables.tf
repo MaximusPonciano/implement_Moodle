@@ -1,0 +1,43 @@
+# TODO: (Opcional) Adicionar variáveis extras de tags ou ambiente (dev/prod) se necessário.
+
+variable "aws_region" {
+  type        = string
+  default     = "us-east-1"
+  description = "Região AWS onde os recursos serão provisionados (padrão AWS Academy Learner Lab: us-east-1)."
+}
+
+variable "project_name" {
+  type        = string
+  default     = "moodle-challenge"
+  description = "Prefixo padrão usado na nomenclatura e nas tags dos recursos AWS."
+}
+
+variable "vpc_cidr" {
+  type        = string
+  default     = "10.0.0.0/16"
+  description = "Bloco CIDR principal da VPC do projeto."
+}
+
+variable "availability_zones" {
+  type        = list(string)
+  default     = ["us-east-1a", "us-east-1b"]
+  description = "Lista de pelo menos 2 Availability Zones distintas para alta disponibilidade e DB Subnet Group."
+}
+
+variable "public_subnet_cidrs" {
+  type        = list(string)
+  default     = ["10.0.1.0/24", "10.0.2.0/24"]
+  description = "Blocos CIDR das subnets públicas distribuídas em Availability Zones distintas."
+}
+
+variable "private_subnet_cidrs" {
+  type        = list(string)
+  default     = ["10.0.11.0/24", "10.0.12.0/24"]
+  description = "Blocos CIDR das subnets privadas distribuídas em Availability Zones distintas (RDS)."
+}
+
+variable "ssh_allowed_cidr" {
+  type        = string
+  default     = "0.0.0.0/0"
+  description = "CIDR autorizado para acesso SSH (porta 22) na EC2. AVISO DE SEGURANÇA: o valor padrão 0.0.0.0/0 permite SSH de qualquer origem; restrinja ao seu próprio IP público (ex.: 203.0.113.10/32) no terraform.tfvars local."
+}
