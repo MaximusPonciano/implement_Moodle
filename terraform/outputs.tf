@@ -39,3 +39,18 @@ output "rds_port" {
   description = "Porta de conexao da instancia RDS PostgreSQL."
   value       = module.database.rds_port
 }
+
+output "ec2_public_dns" {
+  description = "DNS publico da instancia EC2 do Moodle (use http://<ec2_public_dns>)."
+  value       = module.compute.public_dns
+}
+
+output "ec2_public_ip" {
+  description = "Endereco IP publico da instancia EC2 do Moodle."
+  value       = module.compute.public_ip
+}
+
+output "ec2_instance_id" {
+  description = "ID da instancia EC2 provisionada."
+  value       = module.compute.ec2_instance_id
+}

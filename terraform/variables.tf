@@ -65,3 +65,21 @@ variable "db_password" {
   sensitive   = true
   description = "Senha master do banco de dados RDS PostgreSQL (sensivel — fornecer senha forte via terraform.tfvars)."
 }
+
+variable "ec2_instance_type" {
+  type        = string
+  default     = "t3.micro"
+  description = "Tipo da instancia EC2 para executar Docker + Moodle (padrao da Prova P2: t3.micro)."
+}
+
+variable "iam_instance_profile_name" {
+  type        = string
+  default     = "LabInstanceProfile"
+  description = "Nome do IAM Instance Profile pre-existente no AWS Academy Learner Lab (confirmado na conta: LabInstanceProfile)."
+}
+
+variable "ec2_public_key" {
+  type        = string
+  sensitive   = true
+  description = "Conteudo da chave publica SSH no formato OpenSSH (ex.: ssh-rsa AAAA...) usada para criar o aws_key_pair."
+}

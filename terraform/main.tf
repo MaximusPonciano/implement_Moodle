@@ -22,3 +22,19 @@ module "database" {
   db_username        = var.db_username
   db_password        = var.db_password
 }
+
+module "compute" {
+  source = "./modules/compute"
+
+  project_name              = var.project_name
+  public_subnet_id          = module.networking.public_subnet_id
+  sg_app_id                 = module.networking.sg_app_id
+  ec2_instance_type         = var.ec2_instance_type
+  iam_instance_profile_name = var.iam_instance_profile_name
+  ec2_public_key            = var.ec2_public_key
+  db_host                   = module.database.db_host
+  db_port                   = module.database.rds_port
+  db_name                   = module.database.db_name
+  db_username               = module.database.db_username
+  db_password               = module.database.db_password
+}
