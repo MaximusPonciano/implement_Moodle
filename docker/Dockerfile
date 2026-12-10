@@ -144,6 +144,11 @@ RUN ln -s /var/moodledata /var/www/moodledata
 RUN a2enmod rewrite
 
 # -----------------------------------------------------------------------------
+# Instala a extensão PHP pgsql exigida pelo driver native/pgsql do Moodle 4.x
+# -----------------------------------------------------------------------------
+RUN docker-php-ext-install pgsql
+
+# -----------------------------------------------------------------------------
 # Copia o arquivo de configuração do VirtualHost customizado para o Apache
 # Nota: o arquivo apache-moodle.conf é opcional; sem ele, o Apache usa o
 # VirtualHost padrão que já aponta para /var/www/html
