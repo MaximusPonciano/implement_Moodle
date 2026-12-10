@@ -41,3 +41,27 @@ variable "ssh_allowed_cidr" {
   default     = "0.0.0.0/0"
   description = "CIDR autorizado para acesso SSH (porta 22) na EC2. AVISO DE SEGURANÇA: o valor padrão 0.0.0.0/0 permite SSH de qualquer origem; restrinja ao seu próprio IP público (ex.: 203.0.113.10/32) no terraform.tfvars local."
 }
+
+variable "db_name" {
+  type        = string
+  default     = "moodle"
+  description = "Nome do banco de dados PostgreSQL criado no RDS."
+}
+
+variable "db_instance_class" {
+  type        = string
+  default     = "db.t3.micro"
+  description = "Classe da instancia RDS PostgreSQL (padrao economico para AWS Academy Learner Lab: db.t3.micro)."
+}
+
+variable "db_username" {
+  type        = string
+  sensitive   = true
+  description = "Usuario master do banco de dados RDS PostgreSQL (sensivel — fornecer via terraform.tfvars)."
+}
+
+variable "db_password" {
+  type        = string
+  sensitive   = true
+  description = "Senha master do banco de dados RDS PostgreSQL (sensivel — fornecer senha forte via terraform.tfvars)."
+}

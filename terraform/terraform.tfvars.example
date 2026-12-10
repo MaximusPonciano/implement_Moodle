@@ -1,7 +1,11 @@
 # TODO: Copie este arquivo para terraform.tfvars (ignorado pelo Git) e preencha seus valores reais.
 # cp terraform/terraform.tfvars.example terraform/terraform.tfvars
 
-aws_region       = "us-east-1"
-project_name     = "moodle-challenge"
-vpc_cidr         = "10.0.0.0/16"
-ssh_allowed_cidr = "" # TODO: Substitua pelo seu IP público no formato x.x.x.x/32 (curl -s https://checkip.amazonaws.com)
+aws_region        = "us-east-1"
+project_name      = "moodle-challenge"
+vpc_cidr          = "10.0.0.0/16"
+ssh_allowed_cidr  = "" # TODO: Substitua pelo seu IP público no formato x.x.x.x/32 (curl -s https://checkip.amazonaws.com)
+db_name           = "moodle"
+db_instance_class = "db.t3.micro"
+db_username       = "" # TODO: Usuário master do RDS PostgreSQL (ex.: "moodle")
+db_password       = "" # TODO: Senha forte do RDS PostgreSQL (mínimo 8 caracteres, sem espaços)

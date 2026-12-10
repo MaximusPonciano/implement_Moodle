@@ -24,3 +24,18 @@ output "sg_db_id" {
   description = "ID do Security Group sg-db (RDS)."
   value       = module.networking.sg_db_id
 }
+
+output "rds_endpoint" {
+  description = "Endpoint completo da instancia RDS PostgreSQL (host:porta)."
+  value       = module.database.rds_endpoint
+}
+
+output "rds_host" {
+  description = "Hostname privado da instancia RDS PostgreSQL (sem porta)."
+  value       = module.database.db_host
+}
+
+output "rds_port" {
+  description = "Porta de conexao da instancia RDS PostgreSQL."
+  value       = module.database.rds_port
+}
