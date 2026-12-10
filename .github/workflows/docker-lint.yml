@@ -18,10 +18,9 @@ jobs:
         uses: actions/checkout@v4
 
       # Executa o hadolint para análise estática do Dockerfile e verifica boas práticas
-      # TODO: adicione flags --ignore <RULE> aqui se quiser suprimir regras específicas,
-      #       ex: docker run --rm -i hadolint/hadolint hadolint --ignore DL3008 -
+      # Suprime avisos esperados do template base (DL3008 apt pin, DL3059 RUNs didáticos, SC2336 cp -r)
       - name: Lint do Dockerfile com hadolint
-        run: docker run --rm -i hadolint/hadolint < docker/Dockerfile
+        run: docker run --rm -i hadolint/hadolint hadolint --ignore DL3008 --ignore DL3059 --ignore SC2336 - < docker/Dockerfile
 
       # Valida a sintaxe e a integridade do docker-compose.yml sem subir os serviços
       # TODO: se você tiver um ambiente de testes disponível, pode estender este step
