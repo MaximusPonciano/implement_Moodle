@@ -1,194 +1,222 @@
 # Moodle Docker AWS Challenge
 
-Este repositório é um **template educacional** para um desafio que combina containerização com Docker, infraestrutura como código com Terraform e deploy na nuvem AWS usando o ambiente AWS Learn Lab. O template entrega um ambiente Docker local de referência rodando Moodle 4.x com PostgreSQL 15, além do scaffolding de arquivos, documentação, pipelines de CI/CD e scripts de validação. Os módulos Terraform funcionais e o desenho técnico de arquitetura são **entregas obrigatórias do aluno**.
+Este repositório contém a solução completa do **Moodle Docker AWS Challenge** (Prova P2 — DevOps ADS 2026.2), combinando containerização local com Docker, infraestrutura como código modular com Terraform na AWS (AWS Academy Learner Lab), pipeline CI/CD no GitHub Actions, desenho técnico de arquitetura e Spec/Workflow no Kiro.
 
-→ **[Leia o desafio completo](CHALLENGE.md)**
-
+→ **[Leia o enunciado do desafio](CHALLENGE.md)** | **[Desenho Técnico de Arquitetura](docs/architecture-design.md)**
 
 ## Pré-requisitos
 
-Antes de começar, verifique se você tem as seguintes ferramentas instaladas e configuradas:
+Antes de executar o projeto localmente ou provisionar na AWS, verifique se possui as ferramentas abaixo instaladas e configuradas:
 
 | Ferramenta | Versão mínima | Observação |
 |---|---|---|
 | [Docker Engine](https://docs.docker.com/get-docker/) | 24.x | Inclui o Docker Compose v2 (`docker compose`) |
 | [Terraform](https://developer.hashicorp.com/terraform/install) | 1.5+ | Provider AWS `~> 5.0` |
-| [AWS CLI](https://aws.amazon.com/cli/) | 2.x | Para configurar as credenciais do Learn Lab |
-| [Git](https://git-scm.com/) | 2.x | Para clonar/forkar o template |
-| [Python](https://www.python.org/) | 3.8+ | Para rodar os testes (`pytest` + `hypothesis`) |
-| Conta AWS Learn Lab | — | Credenciais temporárias obtidas no portal AWS Academy |
+| [AWS CLI](https://aws.amazon.com/cli/) | 2.x | Para configurar credenciais temporárias do Learner Lab |
+| [Git](https://git-scm.com/) | 2.x | Para versionamento e entrega via Pull Request |
+| [Python](https://www.python.org/) | 3.8+ | Para rodar a suíte de testes (`pytest` + `hypothesis` + `pyyaml`) |
+| Conta AWS Academy Learner Lab | — | Credenciais temporárias (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN`) |
+| [Kiro IDE](https://kiro.dev/) *(opcional)* | 1.x | Utilizado para a Spec em `.kiro/specs/compute/` e execução de Kiro Workflows |
 
-> O ambiente **AWS Learn Lab** fornece credenciais temporárias com permissões restritas (sem IAM, Route 53, ACM ou CloudFront). Consulte [`docs/aws-learn-lab-setup.md`](docs/aws-learn-lab-setup.md) para configurá-las.
+> O ambiente **AWS Academy Learner Lab** fornece credenciais temporárias com validade aproximada de 4 horas e permissões restritas (sem criação de `aws_iam_role`, Route 53, ACM ou CloudFront). Consulte [`docs/aws-learn-lab-setup.md`](docs/aws-learn-lab-setup.md) para configurá-las em `~/.aws/credentials`.
 
-
+---
 
 ## Estrutura do Repositório
 
-```
+```text
 .
 ├── .github/
 │   └── workflows/                       # Pipelines de CI/CD (GitHub Actions)
-│       ├── docker-lint.yml              #   - Lint do Dockerfile (hadolint)
+│       ├── docker-lint.yml              #   - Lint do Dockerfile (hadolint) + docker compose config
 │       ├── health-check.yml             #   - Health check manual (workflow_dispatch)
-│       ├── terraform-plan.yml           #   - Stub: terraform plan (a implementar)
-│       └── terraform-validate.yml       #   - fmt-check + validate
-├── docker/                              # Ambiente Docker local de referência (funcional)
-│   ├── .env.example                     #   - Variáveis de ambiente documentadas
-│   ├── Dockerfile                       #   - Imagem Moodle customizada (extensões PHP)
-│   └── docker-compose.yml               #   - Orquestra Moodle + PostgreSQL 15
-├── docs/                                # Documentação do desafio
-│   ├── architecture-design-template.md  #   - Template do desenho técnico (entrega do aluno)
-│   ├── architecture.md                  #   - Arquitetura de referência (gabarito)
-│   ├── aws-learn-lab-setup.md           #   - Credenciais e limitações do Learn Lab
+│       ├── terraform-plan.yml           #   - Terraform init, validate e plan em pull_request (com comentário na PR)
+│       └── terraform-validate.yml       #   - terraform fmt -check + terraform validate
+├── .kiro/
+│   └── specs/
+│       └── compute/                     # Kiro Spec do módulo compute (requirements, design, tasks)
+├── docker/                              # Ambiente Docker local (Moodle 4.1 + PostgreSQL 15)
+│   ├── .env.example                     #   - Variáveis de ambiente documentadas (sem segredos reais)
+│   ├── Dockerfile                       #   - Imagem Moodle customizada (extensões PHP obrigatórias + pgsql)
+│   └── docker-compose.yml               #   - Orquestra Moodle + PostgreSQL 15 com healthcheck e volumes
+├── docs/                                # Documentação do desafio e entrega de arquitetura
+│   ├── architecture-design.md           #   - Desenho técnico de arquitetura da solução (entrega obrigatória)
+│   ├── architecture-design-template.md  #   - Template original do desafio (preservado)
+│   ├── architecture.md                  #   - Arquitetura de referência
+│   ├── aws-learn-lab-setup.md           #   - Credenciais e limitações do Learner Lab
 │   ├── evaluation-rubric.md             #   - Rubrica de avaliação
-│   ├── img/                             #   - Imagens usadas na documentação
+│   ├── img/                             #   - Imagens da documentação base
 │   ├── security-practices.md            #   - Boas práticas de segurança
 │   ├── terraform-guide.md               #   - Guia dos comandos Terraform
-│   └── troubleshooting.md              #   - Problemas comuns e soluções
+│   └── troubleshooting.md               #   - Problemas comuns e soluções
+├── screenshots/                         # Evidências visuais (Docker, Terraform, AWS, Actions, Kiro, pytest)
 ├── scripts/
-│   └── health-check.sh                  # Verificação automatizada do Moodle
-├── tests/                               # Testes de propriedade (pytest + Hypothesis)
-│   ├── conftest.py                      #   - Fixtures compartilhadas (repo_root)
-│   ├── test_architecture_template_sections.py
-│   ├── test_compose_no_hardcoded_creds.py
-│   ├── test_dockerfile_extensions.py
-│   ├── test_docs_exist.py
-│   ├── test_gitignore_patterns.py
-│   ├── test_health_check.py
-│   ├── test_terraform_module_structure.py
-│   ├── test_todo_comments.py
-│   └── test_workflow_step_comments.py
-├── .gitignore                           # Padrões de segurança (secrets, estado, etc.)
+│   └── health-check.sh                  # Verificação automatizada de saúde do Moodle
+├── terraform/                           # Infraestrutura como Código (AWS)
+│   ├── main.tf                          #   - Orquestração dos módulos networking, database e compute
+│   ├── variables.tf                     #   - Variáveis de entrada (credenciais e chave SSH como sensitive)
+│   ├── outputs.tf                       #   - Outputs da VPC, subnets, SGs, RDS e EC2 (public_ip/public_dns)
+│   ├── versions.tf                      #   - Versões do Terraform e provider AWS ~> 5.0
+│   ├── terraform.tfvars.example         #   - Exemplo seguro de variáveis locais (copiar para terraform.tfvars)
+│   ├── backend.tf.example               #   - Exemplo de backend remoto S3 (opcional)
+│   └── modules/
+│       ├── networking/                  #   - VPC, 2 subnets públicas, 2 privadas, IGW, Route Tables e SGs
+│       ├── database/                    #   - DB Subnet Group (2 AZs) e RDS PostgreSQL 15 privado
+│       └── compute/                     #   - EC2 t3.micro (AL2023), LabInstanceProfile, key pair e user_data.sh
+├── tests/                               # Testes automatizados de estrutura e propriedades (pytest + Hypothesis)
+├── .gitignore                           # Ignora .env, .terraform/, *.tfstate*, terraform.tfvars, *.pem, .venv/
 ├── CHALLENGE.md                         # Objetivos, entregas e critérios do desafio
-├── LICENSE                              # Licença do projeto
 ├── pyproject.toml                       # Configuração do projeto e dependências de teste
-└── README.md                            # Este arquivo (ponto de entrada)
+└── README.md                            # Este arquivo
 ```
 
-> **Nota:** o diretório `terraform/` **não** faz parte do template — você o cria como parte do desafio, instanciando os módulos `networking`, `compute` e `database`. Veja a seção [Infraestrutura AWS com Terraform](#infraestrutura-aws-com-terraform) e o [`CHALLENGE.md`](CHALLENGE.md).
-
-
+---
 
 ## Ambiente Docker Local
 
-O template entrega um stack Docker funcional para você validar o Moodle localmente antes do deploy na AWS.
+O stack local sobe o Moodle 4.1 com Apache/PHP e PostgreSQL 15 usando volumes persistentes e `depends_on` com `service_healthy`:
 
 ```bash
 # 1. Entre no diretório docker/
 cd docker
 
-# 2. Copie o arquivo de exemplo e preencha as senhas
+# 2. Crie seu arquivo .env local (git-ignored) a partir do exemplo e defina senhas fortes
 cp .env.example .env
-#    Edite .env e substitua os valores de exemplo (POSTGRES_PASSWORD, MOODLE_PASSWORD, etc.)
 
-# 3. Suba os contêineres (Moodle + PostgreSQL)
-docker compose up -d
+# 3. Construa a imagem e suba os contêineres em background
+docker compose up -d --build
 
-# 4. Acesse o Moodle no navegador
-#    → http://localhost:8080
+# 4. Acompanhe o status e acesse o Moodle no navegador
+docker compose ps
+# → http://localhost:8080
 ```
 
-Comandos úteis para gerenciar o ambiente:
+> O `docker-compose.yml` carrega `.env.example` como base e `.env` como override opcional (`required: false`), garantindo que o CI (`docker compose config --quiet`) funcione sem expor segredos e que suas senhas locais prevaleçam em execução.
+
+Comandos úteis:
 
 ```bash
-docker compose ps              # Verifica o status dos contêineres
+docker compose ps              # Verifica o status e healthcheck dos contêineres
 docker compose logs -f moodle  # Acompanha os logs do Moodle
-docker compose down            # Para e remove os contêineres
-docker compose down -v         # Para e remove os contêineres E os volumes (apaga os dados)
+docker compose down            # Para e remove os contêineres (mantém volumes)
+docker compose down -v         # Para e remove contêineres e volumes (apaga dados)
 ```
-
-O `docker-compose.yml` mapeia a porta `8080` do host para a porta `80` do contêiner Moodle e garante que o Moodle só inicia após o PostgreSQL estar saudável (`depends_on: condition: service_healthy`). Os dados são persistidos em volumes nomeados (`db_data`, `moodle_data`, `moodle_www`).
 
 ### Health Check
 
-Após subir o ambiente (local ou na AWS), valide se o Moodle está respondendo corretamente:
+Valide o ambiente (local ou na AWS) com o script oficial:
 
 ```bash
 ./scripts/health-check.sh http://localhost:8080
-# Para a instância EC2 na AWS, use o DNS público:
-# ./scripts/health-check.sh http://ec2-XX-XX-XX-XX.compute-1.amazonaws.com
 ```
 
-O script realiza **3 verificações** em sequência, com até 3 tentativas (intervalo de 30s):
+O script valida em até 3 tentativas (intervalo de 30s): **(a)** HTTP 200 na URL raiz, **(b)** HTTP 200 em `/login/index.php` e **(c)** presença da string `Moodle` no HTML, retornando `exit 0` quando saudável.
 
-| Verificação | O que testa |
-|---|---|
-| (a) | HTTP 200 na URL raiz |
-| (b) | HTTP 200 em `/login/index.php` |
-| (c) | Presença da string `Moodle` no corpo da resposta |
-
-**Interpretando a saída:**
-
-- **`exit 0`** com `[✓]`: Moodle saudável — as 3 verificações passaram.
-- **`exit 1`** com `[✗]` + diagnóstico: falhou após 3 tentativas. O script indica qual verificação específica falhou (`raiz`, `login` ou `conteudo`) e sugere comandos de troubleshooting (`docker compose logs`, `curl`, etc.).
-
-
+---
 
 ## Infraestrutura AWS com Terraform
 
-O template **não** entrega os módulos Terraform funcionais — eles são sua tarefa no desafio. A estrutura esperada é composta por **3 módulos** que você cria dentro de `terraform/modules/`:
+A infraestrutura em `terraform/` é organizada em 3 módulos reutilizáveis compatíveis com o **AWS Academy Learner Lab**:
 
-| Módulo | Recursos a provisionar |
+| Módulo | Recursos Provisionados |
 |---|---|
-| **`networking`** | VPC, 1 subnet pública + 2 subnets privadas (AZs distintas), Internet Gateway, route tables, Security Group do EC2 (portas 80 e 22) e Security Group do RDS (porta 5432 a partir do SG do EC2) |
-| **`compute`** | Instância EC2 `t3.medium` (Amazon Linux 2023), IAM instance profile `LabRole` via **data source** (não criar `aws_iam_role`), `aws_key_pair`, e `user_data.sh` injetado via `templatefile()` |
-| **`database`** | `aws_db_subnet_group` (2 AZs privadas), `aws_db_instance` PostgreSQL 15 classe `db.t3.micro`, 20 GB, `publicly_accessible = false` |
+| **`networking`** | VPC `10.0.0.0/16` (DNS enabled), 2 subnets públicas (`us-east-1a`/`us-east-1b`), 2 subnets privadas (`us-east-1a`/`us-east-1b`), Internet Gateway, Route Table pública, `sg-app` (HTTP `80` aberto + SSH `22` restrito ao CIDR configurado) e `sg-db` (PostgreSQL `5432` exclusivamente a partir de `sg-app`) |
+| **`database`** | `aws_db_subnet_group` nas 2 subnets privadas e `aws_db_instance` PostgreSQL 15 (`db.t3.micro`, 20 GB `gp2`, `publicly_accessible = false`, `skip_final_snapshot = true`) |
+| **`compute`** | Instância EC2 `t3.micro` (Amazon Linux 2023), `data.aws_iam_instance_profile` apontando para `LabInstanceProfile` (sem criar IAM Role), `aws_key_pair`, volume raiz 20 GB `gp3` criptografado e bootstrap via `user_data.sh` (swap 2 GB, Docker Engine, Compose v2 e Moodle 4.1 na porta `80`) |
 
-Restrições importantes do AWS Learn Lab: não use `aws_route53_*`, `aws_acm_*`, `aws_cloudfront_*` nem `aws_iam_user`. O DNS público do EC2 substitui o Route 53. Veja os detalhes em [`docs/aws-learn-lab-setup.md`](docs/aws-learn-lab-setup.md).
+### Passo a passo para aplicar o Terraform
 
-Para a sequência completa de comandos (`init`, `plan`, `apply`, `destroy`) e exemplos de saída esperada, consulte o **[Guia do Terraform](docs/terraform-guide.md)**.
+1. **Configure as credenciais temporárias do AWS Academy Learner Lab** em `~/.aws/credentials` (incluindo `aws_session_token`) e valide:
+   ```bash
+   aws sts get-caller-identity
+   ```
+2. **Crie o arquivo de variáveis local (`terraform/terraform.tfvars`, git-ignored)** a partir do exemplo:
+   ```bash
+   cd terraform
+   cp terraform.tfvars.example terraform.tfvars
+   ```
+   Preencha `db_username`, `db_password`, `ec2_public_key` (chave pública SSH, ex.: `~/.ssh/labsuser.pub`) e `ssh_allowed_cidr` (seu IP público `/32`).
+3. **Inicialize, valide, planeje e aplique:**
+   ```bash
+   terraform init
+   terraform fmt -check -recursive
+   terraform validate
+   terraform plan
+   terraform apply
+   ```
+4. **Destrua os recursos ao finalizar os testes** (evita consumo desnecessário de créditos do Learner Lab):
+   ```bash
+   terraform destroy
+   ```
 
+### Como obter a URL pública do Moodle
 
+Após o término do `terraform apply` (aguarde ~5 a 8 minutos para o `user_data.sh` finalizar o build da imagem Docker e subir o Moodle na EC2), obtenha o DNS público diretamente pelos outputs do Terraform:
+
+```bash
+cd terraform
+terraform output -raw ec2_public_dns
+# Saída de exemplo: ec2-XX-XX-XX-XX.compute-1.amazonaws.com
+```
+
+Acesse no navegador:
+
+```text
+http://<valor-de-ec2_public_dns>
+```
+
+Você também pode validar automaticamente via script de health check:
+
+```bash
+./scripts/health-check.sh "http://$(terraform -chdir=terraform output -raw ec2_public_dns)"
+```
+
+> **Dica de diagnóstico na EC2:** conecte-se via SSH (`ssh -i ~/.ssh/labsuser.pem ec2-user@<ec2_public_dns>`) e acompanhe o provisionamento com `sudo tail -f /var/log/user-data.log`.
+
+---
 
 ## CI/CD
 
-O repositório inclui pipelines de GitHub Actions em `.github/workflows/`:
+Os pipelines em `.github/workflows/` automatizam qualidade e validação de infraestrutura:
 
 | Workflow | Gatilho | O que faz |
 |---|---|---|
-| [`terraform-validate.yml`](.github/workflows/terraform-validate.yml) | `push` / `pull_request` em `main` | Executa `terraform fmt -check` e `terraform validate` (falha listando arquivos com problemas de formatação) |
-| [`docker-lint.yml`](.github/workflows/docker-lint.yml) | `push` / `pull_request` em `main` | Executa `hadolint` no `docker/Dockerfile` |
-| [`terraform-plan.yml`](.github/workflows/terraform-plan.yml) | `workflow_dispatch` | **Stub** com `# TODO:` — você implementa o `terraform plan` configurando os secrets `AWS_ACCESS_KEY_ID` e `AWS_SECRET_ACCESS_KEY` |
-| [`health-check.yml`](.github/workflows/health-check.yml) | `workflow_dispatch` (input `moodle_url`) | Torna `health-check.sh` executável e o roda contra a URL informada |
+| [`terraform-validate.yml`](.github/workflows/terraform-validate.yml) | `push` / `pull_request` em `main` | Executa `terraform fmt -check` e `terraform validate` |
+| [`docker-lint.yml`](.github/workflows/docker-lint.yml) | `push` / `pull_request` em `main` | Executa `hadolint` no `docker/Dockerfile` e `docker compose config --quiet` |
+| [`terraform-plan.yml`](.github/workflows/terraform-plan.yml) | `pull_request` em `main` e `workflow_dispatch` | Autentica na AWS (com `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` e `AWS_SESSION_TOKEN`), roda `init`, `validate` e `plan -no-color`, publica o resumo como comentário na PR e falha com código de saída diferente de zero em caso de erro |
+| [`health-check.yml`](.github/workflows/health-check.yml) | `workflow_dispatch` (input `moodle_url`) | Executa `scripts/health-check.sh` contra a URL informada |
 
-> Cada step dos workflows contém um comentário explicativo descrevendo o que a etapa faz.
+---
 
+## Documentação e Kiro
 
-
-## Documentação
-
-Toda a documentação de apoio está em `docs/`:
-
-| Documento | Descrição |
+| Documento / Artefato | Descrição |
 |---|---|
-| [`docs/architecture-design-template.md`](docs/architecture-design-template.md) | Template para você preencher e entregar como `docs/architecture-design.md` (entrega obrigatória) |
-| [`docs/architecture.md`](docs/architecture.md) | Arquitetura de referência da solução AWS (gabarito para professores/monitores) |
-| [`docs/aws-learn-lab-setup.md`](docs/aws-learn-lab-setup.md) | Como obter credenciais temporárias do AWS Academy e as limitações do Learn Lab |
-| [`docs/terraform-guide.md`](docs/terraform-guide.md) | Guia de referência dos comandos Terraform (`init`, `plan`, `apply`, `destroy`) |
-| [`docs/troubleshooting.md`](docs/troubleshooting.md) | Problemas comuns (porta 8080, healthcheck do DB, credenciais expiradas, etc.) e soluções |
-| [`docs/evaluation-rubric.md`](docs/evaluation-rubric.md) | Rubrica de avaliação com critérios e pontuações |
-| [`docs/security-practices.md`](docs/security-practices.md) | Boas práticas de segurança (secrets, least privilege, estado do Terraform) |
+| [`docs/architecture-design.md`](docs/architecture-design.md) | Desenho técnico de arquitetura da solução (diagramas Mermaid, justificativas, segurança, escalabilidade e estimativa de custo na AWS) |
+| [`.kiro/specs/compute/`](.kiro/specs/compute/) | Kiro Spec do módulo `compute` (`requirements.md`, `design.md` e `tasks.md`) |
+| [`screenshots/`](screenshots/) | Evidências visuais de todos os entregáveis (Docker, Terraform, AWS, GitHub Actions, Kiro Workflow e `pytest`) |
+| [`docs/aws-learn-lab-setup.md`](docs/aws-learn-lab-setup.md) | Configuração das credenciais temporárias e limitações do Learner Lab |
+| [`docs/terraform-guide.md`](docs/terraform-guide.md) | Guia de referência dos comandos Terraform |
+| [`docs/security-practices.md`](docs/security-practices.md) | Boas práticas de segurança aplicadas |
+| [`docs/troubleshooting.md`](docs/troubleshooting.md) | Solução de problemas comuns |
+| [`docs/evaluation-rubric.md`](docs/evaluation-rubric.md) | Rubrica oficial de avaliação |
 
-
+---
 
 ## Testes
 
-Os testes validam a estrutura e configuração do repositório usando **pytest** + **[Hypothesis](https://hypothesis.readthedocs.io/)** (property-based testing, 100 iterações por propriedade). Eles inspecionam o sistema de arquivos e **não** requerem infraestrutura AWS.
+Os testes validam a estrutura e as propriedades de segurança/qualidade do repositório com **pytest** + **Hypothesis** (sem necessidade de recursos ativos na AWS):
 
 ```bash
-# Instale as dependências (se ainda não tiver)
+# Instale as dependências em um ambiente virtual (recomendado)
+python -m venv .venv
+# Linux/macOS: source .venv/bin/activate
+# Windows PowerShell: .\.venv\Scripts\Activate.ps1
 pip install pytest hypothesis pyyaml
 
-# Rode todos os testes a partir da raiz do repositório
-pytest tests/ -v
+# Execute toda a suíte a partir da pasta tests/
+cd tests
+python -m pytest -v
 ```
 
-Os testes cobrem, entre outros: extensões PHP obrigatórias no Dockerfile, ausência de credenciais literais no `docker-compose.yml`, padrões do `.gitignore`, estrutura dos módulos Terraform, comentários `# TODO:` nos arquivos de configuração, comentários nos steps dos workflows, seções do template de arquitetura e o comportamento do `health-check.sh`.
-
-
-
-## Avaliação
-
-A avaliação do desafio segue a rubrica detalhada em [`docs/evaluation-rubric.md`](docs/evaluation-rubric.md), que pontua infraestrutura provisionada, Moodle acessível, segurança, documentação e o desenho técnico de arquitetura.
-
-> **Critério eliminatório:** a ausência do arquivo `docs/architecture-design.md` (gerado por você a partir de [`docs/architecture-design-template.md`](docs/architecture-design-template.md)) resulta em desclassificação automática, independentemente da pontuação nas demais categorias.
+Resultado esperado: **64 passed, 0 failed**.
